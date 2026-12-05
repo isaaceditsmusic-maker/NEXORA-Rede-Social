@@ -1,0 +1,450 @@
+{
+  "entities": {
+    "UserPublicProfile": {
+      "title": "UserPublicProfile",
+      "description": "Public profile metadata without PII.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "username": { "type": "string", "minLength": 2, "maxLength": 40, "pattern": "^[a-zA-Z0-9_\\.]+$" },
+        "displayName": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "avatarUrl": { "type": "string", "maxLength": 500 },
+        "coverUrl": { "type": "string", "maxLength": 500 },
+        "bio": { "type": "string", "maxLength": 400 },
+        "accountType": { "type": "string", "enum": ["personal", "professional"] },
+        "language": { "type": "string", "enum": ["pt", "en", "es", "fr"] },
+        "isVerified": { "type": "boolean" },
+        "isSuspended": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "username", "displayName", "accountType", "language", "isVerified", "isSuspended", "createdAt", "updatedAt"]
+    },
+    "UserPrivateInfo": {
+      "title": "UserPrivateInfo",
+      "description": "Private PII and privacy settings isolated from public reads.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "email": { "type": "string", "maxLength": 200 },
+        "phone": { "type": "string", "maxLength": 40 },
+        "privacyProfile": { "type": "string", "enum": ["public", "followers", "private"] },
+        "privacyMessages": { "type": "string", "enum": ["everyone", "followers"] },
+        "showOnlineStatus": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "email", "privacyProfile", "privacyMessages", "showOnlineStatus", "createdAt", "updatedAt"]
+    },
+    "AdminRole": {
+      "title": "AdminRole",
+      "description": "Authorized platform administrator record.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "email": { "type": "string", "maxLength": 200 },
+        "role": { "type": "string", "enum": ["super_admin", "moderator"] },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "email", "role", "createdAt"]
+    },
+    "Follow": {
+      "title": "Follow",
+      "description": "Directed follower relationship.",
+      "type": "object",
+      "properties": {
+        "followerId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "targetUserId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["followerId", "targetUserId", "createdAt"]
+    },
+    "UserBlock": {
+      "title": "UserBlock",
+      "description": "User block record.",
+      "type": "object",
+      "properties": {
+        "blockerId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "blockedUserId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["blockerId", "blockedUserId", "createdAt"]
+    },
+    "Post": {
+      "title": "Post",
+      "description": "Feed post, short reel, or 24-hour story.",
+      "type": "object",
+      "properties": {
+        "authorId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "authorName": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "authorAvatar": { "type": "string", "maxLength": 500 },
+        "authorVerified": { "type": "boolean" },
+        "type": { "type": "string", "enum": ["post", "reel", "story"] },
+        "visibility": { "type": "string", "enum": ["public", "followers", "removed"] },
+        "text": { "type": "string", "maxLength": 2000 },
+        "mediaUrl": { "type": "string", "maxLength": 500 },
+        "mediaType": { "type": "string", "enum": ["none", "image", "video"] },
+        "hashtags": { "type": "array" },
+        "taggedUserIds": { "type": "array" },
+        "likesCount": { "type": "integer" },
+        "commentsCount": { "type": "integer" },
+        "sharesCount": { "type": "integer" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["authorId", "authorName", "type", "visibility", "text", "mediaType", "likesCount", "commentsCount", "sharesCount", "createdAt", "updatedAt"]
+    },
+    "PostLike": {
+      "title": "PostLike",
+      "description": "User reaction on a post.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "reaction": { "type": "string", "enum": ["like", "love", "fire", "applause"] },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "reaction", "createdAt"]
+    },
+    "PostComment": {
+      "title": "PostComment",
+      "description": "Comment on a post.",
+      "type": "object",
+      "properties": {
+        "authorId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "authorName": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "text": { "type": "string", "minLength": 1, "maxLength": 800 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["authorId", "authorName", "text", "createdAt"]
+    },
+    "Conversation": {
+      "title": "Conversation",
+      "description": "Private 1:1 or group conversation room.",
+      "type": "object",
+      "properties": {
+        "type": { "type": "string", "enum": ["direct", "group"] },
+        "title": { "type": "string", "maxLength": 100 },
+        "memberIds": { "type": "array" },
+        "createdBy": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "lastMessageText": { "type": "string", "maxLength": 300 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["type", "title", "memberIds", "createdBy", "lastMessageText", "createdAt", "updatedAt"]
+    },
+    "ChatMessage": {
+      "title": "ChatMessage",
+      "description": "Message inside a conversation.",
+      "type": "object",
+      "properties": {
+        "senderId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "senderName": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "type": { "type": "string", "enum": ["text", "image", "video", "audio", "document"] },
+        "text": { "type": "string", "maxLength": 2000 },
+        "mediaUrl": { "type": "string", "maxLength": 500 },
+        "fileName": { "type": "string", "maxLength": 160 },
+        "readBy": { "type": "array" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["senderId", "senderName", "type", "text", "readBy", "createdAt"]
+    },
+    "VideoItem": {
+      "title": "VideoItem",
+      "description": "NEXORA Video long-form or short-form video.",
+      "type": "object",
+      "properties": {
+        "creatorId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "creatorName": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "title": { "type": "string", "minLength": 2, "maxLength": 140 },
+        "description": { "type": "string", "maxLength": 2000 },
+        "category": { "type": "string", "maxLength": 40 },
+        "format": { "type": "string", "enum": ["long", "short"] },
+        "visibility": { "type": "string", "enum": ["public", "unlisted", "removed"] },
+        "videoUrl": { "type": "string", "minLength": 1, "maxLength": 500 },
+        "thumbnailUrl": { "type": "string", "maxLength": 500 },
+        "durationSec": { "type": "integer" },
+        "viewsCount": { "type": "integer" },
+        "likesCount": { "type": "integer" },
+        "isMonetized": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["creatorId", "creatorName", "title", "description", "category", "format", "visibility", "videoUrl", "durationSec", "viewsCount", "likesCount", "isMonetized", "createdAt", "updatedAt"]
+    },
+    "Playlist": {
+      "title": "Playlist",
+      "description": "User-curated video playlist.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "title": { "type": "string", "minLength": 1, "maxLength": 100 },
+        "visibility": { "type": "string", "enum": ["public", "private"] },
+        "videoIds": { "type": "array" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerId", "title", "visibility", "videoIds", "createdAt", "updatedAt"]
+    },
+    "WatchHistory": {
+      "title": "WatchHistory",
+      "description": "User video playback history record.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "videoId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "videoTitle": { "type": "string", "minLength": 1, "maxLength": 140 },
+        "thumbnailUrl": { "type": "string", "maxLength": 500 },
+        "watchedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "videoId", "videoTitle", "watchedAt"]
+    },
+    "ChannelSubscription": {
+      "title": "ChannelSubscription",
+      "description": "Creator channel subscription.",
+      "type": "object",
+      "properties": {
+        "subscriberId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "creatorId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["subscriberId", "creatorId", "createdAt"]
+    },
+    "LiveStream": {
+      "title": "LiveStream",
+      "description": "NEXORA Live room.",
+      "type": "object",
+      "properties": {
+        "hostId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "hostName": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "title": { "type": "string", "minLength": 2, "maxLength": 140 },
+        "category": { "type": "string", "maxLength": 40 },
+        "visibility": { "type": "string", "enum": ["public", "private"] },
+        "status": { "type": "string", "enum": ["live", "ended"] },
+        "viewerCount": { "type": "integer" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["hostId", "hostName", "title", "category", "visibility", "status", "viewerCount", "createdAt", "updatedAt"]
+    },
+    "LiveMessage": {
+      "title": "LiveMessage",
+      "description": "Live stream chat comment or gift notice.",
+      "type": "object",
+      "properties": {
+        "senderId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "senderName": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "type": { "type": "string", "enum": ["chat", "gift"] },
+        "text": { "type": "string", "minLength": 1, "maxLength": 400 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["senderId", "senderName", "type", "text", "createdAt"]
+    },
+    "Product": {
+      "title": "Product",
+      "description": "NEXORA Market listing.",
+      "type": "object",
+      "properties": {
+        "sellerId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "sellerName": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "title": { "type": "string", "minLength": 2, "maxLength": 140 },
+        "description": { "type": "string", "maxLength": 2000 },
+        "category": { "type": "string", "maxLength": 40 },
+        "priceCents": { "type": "integer" },
+        "currency": { "type": "string", "enum": ["EUR", "USD", "GBP", "BRL"] },
+        "stock": { "type": "integer" },
+        "imageUrl": { "type": "string", "maxLength": 500 },
+        "status": { "type": "string", "enum": ["active", "paused", "removed"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["sellerId", "sellerName", "title", "description", "category", "priceCents", "currency", "stock", "status", "createdAt", "updatedAt"]
+    },
+    "ProductReview": {
+      "title": "ProductReview",
+      "description": "Marketplace product review.",
+      "type": "object",
+      "properties": {
+        "authorId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "authorName": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "rating": { "type": "integer" },
+        "comment": { "type": "string", "minLength": 2, "maxLength": 600 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["authorId", "authorName", "rating", "comment", "createdAt"]
+    },
+    "MarketOrder": {
+      "title": "MarketOrder",
+      "description": "Marketplace order record.",
+      "type": "object",
+      "properties": {
+        "buyerId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "sellerId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "productId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "productTitle": { "type": "string", "minLength": 1, "maxLength": 140 },
+        "quantity": { "type": "integer" },
+        "totalCents": { "type": "integer" },
+        "currency": { "type": "string", "enum": ["EUR", "USD", "GBP", "BRL"] },
+        "status": { "type": "string", "enum": ["pending_payment", "awaiting_provider", "paid", "shipped", "delivered", "cancelled"] },
+        "shippingCity": { "type": "string", "minLength": 2, "maxLength": 100 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["buyerId", "sellerId", "productId", "productTitle", "quantity", "totalCents", "currency", "status", "shippingCity", "createdAt", "updatedAt"]
+    },
+    "WalletAccount": {
+      "title": "WalletAccount",
+      "description": "Digital wallet account (starts at 0 until real payment provider settles).",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "currency": { "type": "string", "enum": ["EUR", "USD", "GBP", "BRL"] },
+        "availableCents": { "type": "integer" },
+        "pendingCents": { "type": "integer" },
+        "payoutMethodLabel": { "type": "string", "maxLength": 120 },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerId", "currency", "availableCents", "pendingCents", "updatedAt"]
+    },
+    "WalletTransaction": {
+      "title": "WalletTransaction",
+      "description": "Digital wallet audit entry.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "type": { "type": "string", "enum": ["order_checkout", "payout_request", "creator_support"] },
+        "amountCents": { "type": "integer" },
+        "currency": { "type": "string", "enum": ["EUR", "USD", "GBP", "BRL"] },
+        "status": { "type": "string", "enum": ["requires_provider", "pending", "cancelled"] },
+        "description": { "type": "string", "minLength": 2, "maxLength": 240 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerId", "type", "amountCents", "currency", "status", "description", "createdAt"]
+    },
+    "Community": {
+      "title": "Community",
+      "description": "Public or private interest community.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "name": { "type": "string", "minLength": 2, "maxLength": 100 },
+        "description": { "type": "string", "maxLength": 600 },
+        "category": { "type": "string", "maxLength": 40 },
+        "visibility": { "type": "string", "enum": ["public", "private"] },
+        "memberIds": { "type": "array" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerId", "name", "description", "category", "visibility", "memberIds", "createdAt", "updatedAt"]
+    },
+    "HubItem": {
+      "title": "HubItem",
+      "description": "Structured entry for News, Education, Jobs, Events, Licensed Music, and Games.",
+      "type": "object",
+      "properties": {
+        "authorId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "authorName": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "type": { "type": "string", "enum": ["news", "course", "job", "event", "music", "game_score"] },
+        "status": { "type": "string", "enum": ["published", "archived"] },
+        "title": { "type": "string", "minLength": 2, "maxLength": 140 },
+        "subtitle": { "type": "string", "maxLength": 140 },
+        "body": { "type": "string", "maxLength": 2000 },
+        "category": { "type": "string", "maxLength": 40 },
+        "location": { "type": "string", "maxLength": 100 },
+        "score": { "type": "integer" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["authorId", "authorName", "type", "status", "title", "body", "category", "createdAt", "updatedAt"]
+    },
+    "NotificationItem": {
+      "title": "NotificationItem",
+      "description": "User notification event.",
+      "type": "object",
+      "properties": {
+        "recipientId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "actorId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "actorName": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "type": { "type": "string", "enum": ["follow", "like", "comment", "message", "order", "system"] },
+        "message": { "type": "string", "minLength": 1, "maxLength": 240 },
+        "isRead": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["recipientId", "actorId", "actorName", "type", "message", "isRead", "createdAt"]
+    },
+    "ModerationReport": {
+      "title": "ModerationReport",
+      "description": "Content or user abuse report.",
+      "type": "object",
+      "properties": {
+        "reporterId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "targetType": { "type": "string", "enum": ["user", "post", "video", "live", "product"] },
+        "targetId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "reason": { "type": "string", "minLength": 3, "maxLength": 500 },
+        "status": { "type": "string", "enum": ["open", "reviewed", "resolved", "dismissed"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["reporterId", "targetType", "targetId", "reason", "status", "createdAt", "updatedAt"]
+    },
+    "AuditLog": {
+      "title": "AuditLog",
+      "description": "Administrative action audit log.",
+      "type": "object",
+      "properties": {
+        "adminId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "adminEmail": { "type": "string", "maxLength": 200 },
+        "action": { "type": "string", "minLength": 2, "maxLength": 100 },
+        "targetType": { "type": "string", "minLength": 2, "maxLength": 40 },
+        "targetId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "details": { "type": "string", "maxLength": 500 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["adminId", "adminEmail", "action", "targetType", "targetId", "details", "createdAt"]
+    },
+    "PlatformConfig": {
+      "title": "PlatformConfig",
+      "description": "Global platform configuration and active sponsored notice.",
+      "type": "object",
+      "properties": {
+        "updatedBy": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "maintenanceMode": { "type": "boolean" },
+        "allowRegistrations": { "type": "boolean" },
+        "adHeadline": { "type": "string", "maxLength": 120 },
+        "adBody": { "type": "string", "maxLength": 300 },
+        "adActive": { "type": "boolean" },
+        "creatorEligibilityMinFollowers": { "type": "integer" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["updatedBy", "maintenanceMode", "allowRegistrations", "adHeadline", "adBody", "adActive", "creatorEligibilityMinFollowers", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": { "schema": { "$ref": "#/entities/UserPublicProfile" }, "description": "Public user profiles" },
+    "/users/{userId}/private/{docId}": { "schema": { "$ref": "#/entities/UserPrivateInfo" }, "description": "Private PII and privacy settings" },
+    "/admins/{userId}": { "schema": { "$ref": "#/entities/AdminRole" }, "description": "Admin role records" },
+    "/follows/{followId}": { "schema": { "$ref": "#/entities/Follow" }, "description": "Follower relationships" },
+    "/blocks/{blockId}": { "schema": { "$ref": "#/entities/UserBlock" }, "description": "Blocked user records" },
+    "/posts/{postId}": { "schema": { "$ref": "#/entities/Post" }, "description": "Feed posts, reels, and 24h stories" },
+    "/posts/{postId}/likes/{userId}": { "schema": { "$ref": "#/entities/PostLike" }, "description": "Post likes and reactions" },
+    "/posts/{postId}/comments/{commentId}": { "schema": { "$ref": "#/entities/PostComment" }, "description": "Post comments" },
+    "/conversations/{convId}": { "schema": { "$ref": "#/entities/Conversation" }, "description": "Private and group chats" },
+    "/conversations/{convId}/messages/{messageId}": { "schema": { "$ref": "#/entities/ChatMessage" }, "description": "Conversation messages" },
+    "/videos/{videoId}": { "schema": { "$ref": "#/entities/VideoItem" }, "description": "NEXORA Video catalog" },
+    "/playlists/{playlistId}": { "schema": { "$ref": "#/entities/Playlist" }, "description": "User video playlists" },
+    "/watchHistory/{historyId}": { "schema": { "$ref": "#/entities/WatchHistory" }, "description": "User video watch history" },
+    "/subscriptions/{subId}": { "schema": { "$ref": "#/entities/ChannelSubscription" }, "description": "Creator channel subscriptions" },
+    "/liveStreams/{streamId}": { "schema": { "$ref": "#/entities/LiveStream" }, "description": "NEXORA Live broadcast rooms" },
+    "/liveStreams/{streamId}/messages/{msgId}": { "schema": { "$ref": "#/entities/LiveMessage" }, "description": "Live chat and gift events" },
+    "/products/{productId}": { "schema": { "$ref": "#/entities/Product" }, "description": "NEXORA Market products" },
+    "/products/{productId}/reviews/{reviewId}": { "schema": { "$ref": "#/entities/ProductReview" }, "description": "Product reviews" },
+    "/orders/{orderId}": { "schema": { "$ref": "#/entities/MarketOrder" }, "description": "Marketplace orders" },
+    "/wallets/{userId}": { "schema": { "$ref": "#/entities/WalletAccount" }, "description": "User wallet account" },
+    "/wallets/{userId}/transactions/{txId}": { "schema": { "$ref": "#/entities/WalletTransaction" }, "description": "Wallet transaction ledger" },
+    "/communities/{communityId}": { "schema": { "$ref": "#/entities/Community" }, "description": "Communities and groups" },
+    "/hubItems/{itemId}": { "schema": { "$ref": "#/entities/HubItem" }, "description": "News, courses, jobs, events, music, and game scores" },
+    "/notifications/{notifId}": { "schema": { "$ref": "#/entities/NotificationItem" }, "description": "Smart notifications" },
+    "/reports/{reportId}": { "schema": { "$ref": "#/entities/ModerationReport" }, "description": "Moderation reports" },
+    "/auditLogs/{logId}": { "schema": { "$ref": "#/entities/AuditLog" }, "description": "Administrative audit trail" },
+    "/platformConfig/{configId}": { "schema": { "$ref": "#/entities/PlatformConfig" }, "description": "Global platform settings and ads" }
+  }
+}

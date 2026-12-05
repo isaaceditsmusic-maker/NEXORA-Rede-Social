@@ -1,0 +1,6 @@
+{
+  "name": "NEXORA",
+  "description": "NEXORA — One World. One Platform. International Super Social Network with Real-Time Messaging, WebRTC Calls, Feed, Stories, Reels, Video, Live Streaming, Marketplace, Wallet, Gemini AI, and Admin Governance.",
+  "requestFramePermissions": ["camera", "microphone"],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
